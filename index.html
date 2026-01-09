@@ -1,0 +1,2451 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LÜMIÈRE — Modern Luxury Restaurant (Doha)</title>
+  <meta name="description" content="LÜMIÈRE — a modern, premium restaurant website demo with menu, cart, reservations, contact, and an admin dashboard (localStorage only)." />
+
+  <!-- Premium-ish typography (system-first). No external fonts. -->
+  <style>
+    /* =========================================================
+      LÜMIÈRE — Premium Restaurant UI
+      - Mobile-first
+      - Light / luxury feel
+      - Smooth animations
+      - No backend; localStorage only
+    ========================================================= */
+
+    :root{
+      --bg: #fbfbfc;
+      --bg2:#f4f2ef;
+      --card:#ffffff;
+      --ink:#141316;
+      --muted:#5c5961;
+      --muted2:#7a7680;
+      --line:#ece9e5;
+
+      --gold:#b08a3e;
+      --gold2:#d0b170;
+      --accent:#2c2a2f;
+
+      --shadow: 0 22px 50px rgba(10,10,10,.08);
+      --shadow2: 0 12px 30px rgba(10,10,10,.08);
+
+      --radius: 18px;
+      --radius2: 28px;
+
+      --max: 1200px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, rgba(208,177,112,.12), transparent 55%),
+        radial-gradient(900px 520px at 100% 10%, rgba(176,138,62,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    button, input, textarea, select{font:inherit}
+    img{max-width:100%; display:block}
+
+    /* Utility */
+    .container{width:min(var(--max), calc(100% - 40px)); margin:0 auto}
+    .stack{display:grid; gap:18px}
+    .row{display:flex; align-items:center; gap:14px}
+    .muted{color:var(--muted)}
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:8px 12px; border:1px solid var(--line);
+      border-radius:999px; background:rgba(255,255,255,.7);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 22px rgba(0,0,0,.05);
+    }
+    .dot{width:8px; height:8px; border-radius:50%; background:linear-gradient(135deg,var(--gold),var(--gold2))}
+    .spacer{height:26px}
+
+    /* Topbar */
+    header{
+      position:sticky; top:0; z-index:50;
+      background: rgba(251,251,252,.68);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(236,233,229,.8);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      user-select:none;
+    }
+    .mark{
+      width:38px; height:38px; border-radius:12px;
+      background:
+        radial-gradient(18px 18px at 30% 30%, rgba(255,255,255,.9), transparent 55%),
+        linear-gradient(135deg, rgba(176,138,62,.95), rgba(208,177,112,.9));
+      box-shadow: 0 14px 30px rgba(176,138,62,.25);
+      border: 1px solid rgba(255,255,255,.7);
+    }
+    .brand h1{
+      margin:0; font-size:16px; letter-spacing:.18em;
+      text-transform:uppercase;
+    }
+    .brand small{display:block; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; letter-spacing:.08em; color:var(--muted2); margin-top:2px}
+
+    .navlinks{
+      display:none;
+      gap:8px;
+      align-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      letter-spacing:.02em;
+    }
+    .navlinks a{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid transparent;
+      transition: all .25s var(--ease);
+      color:var(--muted);
+    }
+    .navlinks a:hover{color:var(--ink); border-color:rgba(176,138,62,.18); background:rgba(255,255,255,.65)}
+    .navlinks a.active{
+      color:var(--ink);
+      background:rgba(255,255,255,.85);
+      border-color:rgba(176,138,62,.30);
+      box-shadow: 0 10px 24px rgba(0,0,0,.06);
+    }
+
+    .navActions{display:flex; align-items:center; gap:10px}
+    .iconBtn{
+      border:1px solid rgba(236,233,229,.9);
+      background:rgba(255,255,255,.78);
+      border-radius:14px;
+      padding:10px 12px;
+      cursor:pointer;
+      box-shadow: 0 10px 22px rgba(0,0,0,.05);
+      transition: transform .18s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease);
+      display:flex; align-items:center; gap:10px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    .iconBtn:hover{transform: translateY(-1px); box-shadow: 0 16px 30px rgba(0,0,0,.08); background:rgba(255,255,255,.92)}
+    .icon{
+      width:18px; height:18px; display:inline-block;
+      background: linear-gradient(135deg, var(--accent), rgba(44,42,47,.7));
+      -webkit-mask: var(--mask) center/contain no-repeat;
+      mask: var(--mask) center/contain no-repeat;
+    }
+    .hamburger{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="black" stroke-width="2" stroke-linecap="round"/></svg>')}
+    .bag{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 8h12l-1 13H7L6 8Z" fill="black"/><path d="M9 8a3 3 0 0 1 6 0" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/></svg>')}
+    .shield{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l8 4v7c0 5-3.5 9-8 9s-8-4-8-9V6l8-4Z" fill="black"/></svg>')}
+    .x{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="black" stroke-width="2" stroke-linecap="round"/></svg>')}
+    .trash{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 3h6l1 2h5v2H3V5h5l1-2Z" fill="black"/><path d="M6 9h12l-1 12H7L6 9Z" fill="black"/></svg>')}
+    .download{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 3v10m0 0l4-4m-4 4l-4-4" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v4h16v-4" stroke="black" stroke-width="2" stroke-linecap="round"/></svg>')}
+    .copy{--mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 8h12v12H8z" fill="black"/><path d="M4 4h12v2H6v10H4z" fill="black"/></svg>')}
+
+    .badge{
+      min-width:22px; height:22px;
+      border-radius:999px;
+      background: linear-gradient(135deg, rgba(176,138,62,.95), rgba(208,177,112,.9));
+      color:white; display:grid; place-items:center;
+      font-size:12px; font-weight:700;
+      box-shadow: 0 12px 24px rgba(176,138,62,.25);
+      padding:0 7px;
+    }
+
+    /* Mobile drawer nav */
+    .mobileNav{
+      position:fixed; inset:0;
+      background: rgba(20,19,22,.35);
+      display:none;
+      z-index:70;
+    }
+    .mobileNav.open{display:block}
+    .mobileNavPanel{
+      position:absolute; right:0; top:0; height:100%; width:min(420px, 86vw);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      border-left:1px solid rgba(236,233,229,.9);
+      box-shadow: var(--shadow);
+      padding:18px;
+      transform: translateX(102%);
+      transition: transform .35s var(--ease);
+    }
+    .mobileNav.open .mobileNavPanel{transform: translateX(0)}
+    .mobileNavPanel .top{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding-bottom:14px; border-bottom:1px solid rgba(236,233,229,.9);
+      margin-bottom:14px;
+    }
+    .mobileNavLinks{display:grid; gap:10px}
+    .mobileNavLinks a{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.7);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--muted);
+      transition: all .25s var(--ease);
+    }
+    .mobileNavLinks a:hover{color:var(--ink); transform: translateY(-1px); box-shadow: 0 14px 26px rgba(0,0,0,.07)}
+    .mobileNavLinks a.active{color:var(--ink); border-color:rgba(176,138,62,.35)}
+
+    /* Hero */
+    main{min-height: 70vh}
+    .hero{
+      position:relative;
+      border-radius: var(--radius2);
+      overflow:hidden;
+      box-shadow: var(--shadow);
+      border:1px solid rgba(255,255,255,.6);
+      background: #ddd;
+      margin: 18px auto 0;
+    }
+    .heroGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+    }
+    .heroMedia{
+      position:relative;
+      min-height: 62vh;
+      background:#cfcfcf;
+    }
+    .heroMedia img{
+      width:100%; height:100%;
+      object-fit:cover;
+      transform: scale(1.02);
+      filter: saturate(1.08) contrast(1.05);
+    }
+    .heroOverlay{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(900px 420px at 20% 30%, rgba(0,0,0,.30), transparent 60%),
+        linear-gradient(90deg, rgba(0,0,0,.58), rgba(0,0,0,.25) 55%, rgba(0,0,0,.06));
+    }
+    .heroContent{
+      position:absolute; inset:0;
+      display:flex; align-items:flex-end;
+      padding: 22px;
+    }
+    .heroCard{
+      width:min(720px, 100%);
+      border-radius: 22px;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 18px 46px rgba(0,0,0,.18);
+      padding: 18px 18px 16px;
+    }
+    .kicker{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      letter-spacing:.18em;
+      text-transform:uppercase;
+      color:rgba(20,19,22,.68);
+      font-size:12px;
+      display:flex; align-items:center; gap:10px;
+      margin:0 0 10px;
+    }
+    .heroTitle{
+      margin:0;
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing:.04em;
+      line-height:1.06;
+    }
+    .heroSub{
+      margin:10px 0 0;
+      color: rgba(20,19,22,.78);
+      font-size: 15px;
+      line-height:1.6;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    .heroActions{
+      display:flex; flex-wrap:wrap;
+      gap:10px;
+      margin-top: 14px;
+    }
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-weight: 700;
+      letter-spacing:.02em;
+      transition: transform .18s var(--ease), box-shadow .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease);
+      display:inline-flex; align-items:center; gap:10px;
+      user-select:none;
+    }
+    .btnPrimary{
+      background: linear-gradient(135deg, rgba(176,138,62,.95), rgba(208,177,112,.9));
+      color:#fff;
+      box-shadow: 0 18px 36px rgba(176,138,62,.22);
+    }
+    .btnPrimary:hover{transform: translateY(-1px); box-shadow: 0 22px 44px rgba(176,138,62,.28)}
+    .btnGhost{
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(236,233,229,.9);
+      color: var(--ink);
+      box-shadow: 0 14px 28px rgba(0,0,0,.08);
+    }
+    .btnGhost:hover{transform: translateY(-1px); box-shadow: 0 18px 34px rgba(0,0,0,.10); border-color: rgba(176,138,62,.28)}
+    .btnSmall{padding:10px 12px; border-radius:12px; font-weight:700}
+
+    /* Sections */
+    section{padding: 28px 0}
+    .sectionHead{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+      margin-bottom: 14px;
+    }
+    .sectionHead h2{
+      margin:0;
+      font-size: clamp(22px, 3vw, 30px);
+      letter-spacing:.02em;
+    }
+    .sectionHead p{
+      margin:0;
+      max-width: 60ch;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--muted);
+      line-height:1.6;
+      font-size:14px;
+    }
+
+    .grid{
+      display:grid;
+      gap:14px;
+    }
+    .grid.cards{grid-template-columns: 1fr}
+    .card{
+      background: rgba(255,255,255,.88);
+      border: 1px solid rgba(236,233,229,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+      position:relative;
+      transform: translateY(0);
+      transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease);
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 40px rgba(0,0,0,.10);
+      border-color: rgba(176,138,62,.22);
+    }
+    .cardMedia{
+      aspect-ratio: 16/10;
+      overflow:hidden;
+      background:#e5e5e5;
+    }
+    .cardMedia img{width:100%; height:100%; object-fit:cover; transition: transform .5s var(--ease)}
+    .card:hover .cardMedia img{transform: scale(1.06)}
+    .cardBody{padding:14px}
+    .cardTitleRow{display:flex; align-items:flex-start; justify-content:space-between; gap:10px}
+    .cardTitle{
+      margin:0;
+      font-size: 18px;
+      letter-spacing:.01em;
+    }
+    .price{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-weight:800;
+      letter-spacing:.02em;
+      color: rgba(176,138,62,.98);
+      white-space:nowrap;
+    }
+    .cardDesc{
+      margin:8px 0 12px;
+      color: var(--muted);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      line-height:1.6;
+      font-size: 13.5px;
+    }
+    .cardActions{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .tag{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size:12px;
+      color: var(--muted2);
+      padding:6px 10px;
+      border:1px solid rgba(236,233,229,.9);
+      border-radius:999px;
+      background: rgba(255,255,255,.7);
+    }
+
+    /* Featured strip */
+    .featureStrip{
+      border-radius: var(--radius2);
+      overflow:hidden;
+      border:1px solid rgba(236,233,229,.9);
+      box-shadow: var(--shadow);
+      background: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.55));
+    }
+    .featureStripInner{
+      display:grid;
+      grid-template-columns: 1fr;
+    }
+    .featureText{
+      padding:18px;
+      display:grid; gap:10px;
+    }
+    .featureText h3{margin:0; font-size:22px; letter-spacing:.02em}
+    .featureText p{
+      margin:0; color:var(--muted);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      line-height:1.7; font-size:14px;
+    }
+    .featureMedia{min-height:240px}
+    .featureMedia img{width:100%; height:100%; object-fit:cover}
+
+    /* Menu controls */
+    .controls{
+      display:flex; flex-direction:column; gap:10px;
+      margin: 14px 0 8px;
+    }
+    .controls .row{flex-wrap:wrap}
+    .chips{display:flex; gap:8px; flex-wrap:wrap}
+    .chip{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.75);
+      cursor:pointer;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--muted);
+      transition: all .25s var(--ease);
+      user-select:none;
+    }
+    .chip:hover{transform: translateY(-1px); box-shadow: 0 14px 26px rgba(0,0,0,.08)}
+    .chip.active{
+      color: var(--ink);
+      border-color: rgba(176,138,62,.34);
+      background: rgba(255,255,255,.92);
+    }
+    .search{
+      width:100%;
+      display:flex; gap:10px;
+    }
+    .search input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.82);
+      outline:none;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      transition: box-shadow .25s var(--ease), border-color .25s var(--ease), transform .18s var(--ease);
+    }
+    .search input:focus{
+      border-color: rgba(176,138,62,.35);
+      box-shadow: 0 18px 40px rgba(176,138,62,.10);
+      transform: translateY(-1px);
+    }
+
+    /* Forms */
+    .formGrid{display:grid; gap:14px}
+    .field{
+      display:grid; gap:6px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    .field label{font-size:12px; color:var(--muted2); letter-spacing:.06em; text-transform:uppercase}
+    .field input, .field textarea, .field select{
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.85);
+      outline:none;
+      transition: border-color .25s var(--ease), box-shadow .25s var(--ease);
+    }
+    .field textarea{min-height:120px; resize:vertical}
+    .field input:focus, .field textarea:focus, .field select:focus{
+      border-color: rgba(176,138,62,.38);
+      box-shadow: 0 18px 40px rgba(176,138,62,.10);
+    }
+    .helper{
+      font-size:12.5px;
+      color: var(--muted);
+      line-height:1.6;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      margin-top:-6px;
+    }
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:20px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(236,233,229,.9);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      display:flex; align-items:center; gap:10px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s var(--ease), transform .25s var(--ease);
+      z-index: 120;
+      max-width: min(520px, calc(100% - 24px));
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Cart drawer */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(20,19,22,.35);
+      display:none;
+      z-index:90;
+    }
+    .overlay.open{display:block}
+    .drawer{
+      position:absolute;
+      right:0; top:0;
+      height:100%;
+      width:min(460px, 92vw);
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(16px);
+      border-left:1px solid rgba(236,233,229,.9);
+      box-shadow: var(--shadow);
+      padding:16px;
+      transform: translateX(105%);
+      transition: transform .35s var(--ease);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .overlay.open .drawer{transform: translateX(0)}
+    .drawerTop{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding-bottom:10px; border-bottom:1px solid rgba(236,233,229,.9);
+    }
+    .drawerTop h3{margin:0; font-size:18px; letter-spacing:.02em}
+    .drawerList{
+      overflow:auto;
+      padding-right:6px;
+      display:grid; gap:12px;
+      flex:1;
+    }
+    .cartItem{
+      display:grid;
+      grid-template-columns: 72px 1fr;
+      gap:12px;
+      border:1px solid rgba(236,233,229,.9);
+      border-radius:16px;
+      background: rgba(255,255,255,.8);
+      overflow:hidden;
+    }
+    .cartItem img{width:100%; height:100%; object-fit:cover}
+    .cartItemBody{
+      padding:10px 10px 10px 0;
+      display:grid;
+      grid-template-columns: 1fr auto;
+      gap:10px;
+      align-items:start;
+    }
+    .cartItemBody h4{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size:14px;
+    }
+    .cartItemBody p{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size:12.5px;
+      line-height:1.5;
+    }
+    .qtyRow{
+      display:flex; align-items:center; gap:8px; justify-content:flex-end; flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .qtyBtn{
+      border:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.8);
+      border-radius:12px;
+      padding:8px 10px;
+      cursor:pointer;
+      transition: transform .18s var(--ease), box-shadow .25s var(--ease);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-weight:800;
+      min-width:40px;
+    }
+    .qtyBtn:hover{transform: translateY(-1px); box-shadow: 0 14px 24px rgba(0,0,0,.08)}
+    .qty{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-weight:800;
+      padding:0 6px;
+      min-width:22px;
+      text-align:center;
+    }
+    .drawerBottom{
+      border-top:1px solid rgba(236,233,229,.9);
+      padding-top:12px;
+      display:grid; gap:10px;
+    }
+    .totalRow{
+      display:flex; align-items:center; justify-content:space-between;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--muted);
+    }
+    .totalRow strong{color:var(--ink); font-size:16px}
+    .checkoutHint{
+      font-size:12.5px; color:var(--muted);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      line-height:1.6;
+      margin:0;
+    }
+
+    /* Pages */
+    .page{display:none}
+    .page.active{display:block}
+
+    /* Footer */
+    footer{
+      padding: 34px 0 40px;
+      border-top: 1px solid rgba(236,233,229,.9);
+      margin-top: 26px;
+      background: rgba(255,255,255,.55);
+    }
+    .footerGrid{
+      display:grid; gap:14px;
+      grid-template-columns: 1fr;
+      align-items:start;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--muted);
+    }
+    .footerGrid strong{color:var(--ink)}
+    .fine{font-size:12.5px; line-height:1.6}
+    .footerLinks{display:flex; gap:10px; flex-wrap:wrap}
+    .footerLinks a{
+      border:1px solid rgba(236,233,229,.9);
+      padding:10px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.75);
+      transition: all .25s var(--ease);
+    }
+    .footerLinks a:hover{transform: translateY(-1px); box-shadow: 0 16px 28px rgba(0,0,0,.08)}
+    .gold{color:var(--gold)}
+
+    /* Admin */
+    .adminWrap{
+      display:grid; gap:14px;
+      grid-template-columns: 1fr;
+    }
+    .panel{
+      border:1px solid rgba(236,233,229,.9);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.86);
+      box-shadow: var(--shadow2);
+      overflow:hidden;
+    }
+    .panelHead{
+      padding:12px 14px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      border-bottom:1px solid rgba(236,233,229,.9);
+      background: rgba(255,255,255,.65);
+    }
+    .panelHead h3{margin:0; font-size:16px}
+    .panelBody{padding:14px}
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      font-size:13px;
+    }
+    .table th, .table td{
+      border-bottom:1px solid rgba(236,233,229,.9);
+      padding:10px 8px;
+      vertical-align:top;
+      text-align:left;
+    }
+    .table th{
+      color: var(--muted2);
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      font-size:11px;
+    }
+    .table tr:hover td{background: rgba(176,138,62,.04)}
+    .nowrap{white-space:nowrap}
+    .small{font-size:12px; color:var(--muted)}
+    .adminTools{
+      display:flex; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    /* Reveal animation */
+    .reveal{
+      opacity:0;
+      transform: translateY(10px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+    }
+    .reveal.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (min-width: 820px){
+      .navlinks{display:flex}
+      .heroContent{padding: 28px}
+      .heroCard{padding: 22px 22px 18px}
+      .grid.cards{grid-template-columns: repeat(3, 1fr)}
+      .featureStripInner{grid-template-columns: 1.12fr .88fr}
+      .featureMedia{min-height: 100%}
+      .controls{flex-direction:row; align-items:center; justify-content:space-between}
+      .search{width:min(420px, 42vw)}
+      .formGrid{grid-template-columns: repeat(2, 1fr)}
+      .formGrid .span2{grid-column: 1 / -1}
+      .footerGrid{grid-template-columns: 1.2fr .8fr .9fr}
+      .adminWrap{grid-template-columns: 1fr}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{scroll-behavior:auto !important}
+      .reveal{opacity:1; transform:none}
+      .card, .btn, .iconBtn, .chip, .qtyBtn{transition:none}
+      .overlay .drawer, .mobileNavPanel{transition:none}
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===================== Header / Nav ===================== -->
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="#home" aria-label="Go to home">
+          <span class="mark" aria-hidden="true"></span>
+          <span>
+            <h1>LÜMIÈRE</h1>
+            <small>Modern Dining • Doha</small>
+          </span>
+        </a>
+
+        <nav class="navlinks" aria-label="Primary">
+          <a href="#home" data-nav="home">Home</a>
+          <a href="#menu" data-nav="menu">Menu</a>
+          <a href="#reservations" data-nav="reservations">Reservations</a>
+          <a href="#contact" data-nav="contact">Contact</a>
+          <a href="#admin" data-nav="admin">Admin</a>
+        </nav>
+
+        <div class="navActions">
+          <button class="iconBtn" id="openAdminBtn" title="Admin" aria-label="Open Admin">
+            <span class="icon shield" aria-hidden="true"></span>
+            <span class="hideOnMobile">Admin</span>
+          </button>
+
+          <button class="iconBtn" id="openCartBtn" title="Cart" aria-label="Open cart">
+            <span class="icon bag" aria-hidden="true"></span>
+            <span>Cart</span>
+            <span class="badge" id="cartCount">0</span>
+          </button>
+
+          <button class="iconBtn" id="openMobileNav" title="Menu" aria-label="Open navigation">
+            <span class="icon hamburger" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== Mobile Nav Drawer ===================== -->
+  <div class="mobileNav" id="mobileNav" aria-hidden="true">
+    <div class="mobileNavPanel" role="dialog" aria-modal="true" aria-label="Navigation">
+      <div class="top">
+        <div class="brand" style="gap:12px">
+          <span class="mark" aria-hidden="true"></span>
+          <div>
+            <div style="font-family: ui-sans-serif,system-ui; font-weight:900; letter-spacing:.14em; text-transform:uppercase">LÜMIÈRE</div>
+            <div class="small">Tap to explore</div>
+          </div>
+        </div>
+        <button class="iconBtn" id="closeMobileNav" aria-label="Close navigation">
+          <span class="icon x" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="mobileNavLinks" id="mobileNavLinks">
+        <a href="#home" data-nav="home">Home</a>
+        <a href="#menu" data-nav="menu">Menu</a>
+        <a href="#reservations" data-nav="reservations">Reservations</a>
+        <a href="#contact" data-nav="contact">Contact</a>
+        <a href="#admin" data-nav="admin">Admin</a>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="pill">
+        <span class="dot"></span>
+        <span class="muted" style="font-family: ui-sans-serif,system-ui; font-size:13px">
+          All data is stored locally (localStorage). Currency everywhere: <strong class="gold">QAR</strong>.
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Cart Drawer ===================== -->
+  <div class="overlay" id="cartOverlay" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
+      <div class="drawerTop">
+        <h3>Your Cart</h3>
+        <button class="iconBtn" id="closeCartBtn" aria-label="Close cart">
+          <span class="icon x" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="drawerList" id="cartList"></div>
+
+      <div class="drawerBottom">
+        <div class="totalRow">
+          <span>Subtotal</span>
+          <strong id="cartTotal">QAR 0</strong>
+        </div>
+        <p class="checkoutHint">
+          This is a front-end demo (no payments). When you “Place Order”, the order is saved to localStorage and becomes visible in the Admin Dashboard.
+        </p>
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap">
+          <button class="btn btnGhost btnSmall" id="clearCartBtn">
+            <span class="icon trash" aria-hidden="true"></span>
+            Clear
+          </button>
+          <button class="btn btnPrimary btnSmall" id="placeOrderBtn">
+            Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Toast ===================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="dot" aria-hidden="true"></span>
+    <span id="toastText" style="font-weight:700"></span>
+  </div>
+
+  <!-- ===================== Pages ===================== -->
+  <main class="container" id="app">
+
+    <!-- ========== HOME ========== -->
+    <div class="page" id="page-home">
+      <div class="hero reveal">
+        <div class="heroGrid">
+          <div class="heroMedia">
+            <!-- Hero Image (Unsplash, free stock) -->
+            <img
+              src="https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?auto=format&fit=crop&w=1800&q=80"
+              alt="Luxury dining table with modern plating"
+              loading="eager"
+              decoding="async"
+            />
+            <div class="heroOverlay" aria-hidden="true"></div>
+            <div class="heroContent">
+              <div class="heroCard">
+                <p class="kicker"><span class="dot"></span> Premium Modern Dining • Doha, Qatar</p>
+                <h2 class="heroTitle">A luminous take on Mediterranean & Levant cuisine.</h2>
+                <p class="heroSub">
+                  Welcome to <strong>LÜMIÈRE</strong> — where elegant plating meets warm hospitality.
+                  Enjoy chef-led seasonal creations, hand-crafted mocktails, and desserts that feel like jewelry.
+                  <br><br>
+                  <span class="pill" style="box-shadow:none; background:rgba(255,255,255,.65)">
+                    <span class="dot"></span>
+                    <span>Open Daily: 12:00–00:00 • Dress: Smart Casual • Currency: <strong class="gold">QAR</strong></span>
+                  </span>
+                </p>
+
+                <div class="heroActions">
+                  <a class="btn btnPrimary" href="#menu">
+                    Explore Menu
+                  </a>
+                  <a class="btn btnGhost" href="#reservations">
+                    Reserve a Table
+                  </a>
+                  <button class="btn btnGhost" id="heroOpenCart">
+                    Open Cart
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>Signature moments</h2>
+            <p>Popular dishes guests order again and again — balanced flavors, premium ingredients, and a clean modern finish.</p>
+          </div>
+          <div class="pill reveal">
+            <span class="dot"></span>
+            <span style="font-family: ui-sans-serif,system-ui; font-weight:800">Chef’s Favorites</span>
+          </div>
+        </div>
+
+        <div class="grid cards" id="featuredGrid"></div>
+      </section>
+
+      <section>
+        <div class="featureStrip reveal">
+          <div class="featureStripInner">
+            <div class="featureText">
+              <p class="kicker" style="margin:0"><span class="dot"></span> The Experience</p>
+              <h3>Luxury without the stiffness.</h3>
+              <p>
+                LÜMIÈRE is designed to feel calm, bright, and confidently modern — soft textures, warm light,
+                and a menu that respects tradition while keeping the presentation sharp. Expect fresh herbs,
+                citrus notes, charcoal-kissed proteins, and sauces built for the last bite.
+              </p>
+              <p>
+                <strong>Tip:</strong> Try the “Saffron Sea Bass” with our citrus beurre blanc, then finish with
+                the “Rose & Pistachio Kunafa” — it’s the kind of dessert people text about later.
+              </p>
+              <div class="row" style="flex-wrap:wrap">
+                <span class="tag">Seasonal Ingredients</span>
+                <span class="tag">Non-Alcoholic Pairings</span>
+                <span class="tag">Family-Style Options</span>
+              </div>
+            </div>
+            <div class="featureMedia">
+              <img
+                src="https://images.unsplash.com/photo-1541544181074-e10487b6e9b3?auto=format&fit=crop&w=1600&q=80"
+                alt="Chef plating a dish with precision"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>Atmosphere, elevated</h2>
+            <p>From soft candlelight to modern marble — the room is built for celebrations and quiet dinners alike.</p>
+          </div>
+        </div>
+
+        <div class="grid cards">
+          <div class="card reveal">
+            <div class="cardMedia">
+              <img
+                src="https://images.unsplash.com/photo-1525268323446-0505b6fe7778?auto=format&fit=crop&w=1600&q=80"
+                alt="Modern restaurant interior with warm lighting"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="cardBody">
+              <div class="cardTitleRow">
+                <h3 class="cardTitle">The Dining Room</h3>
+                <div class="tag">Calm • Elegant</div>
+              </div>
+              <p class="cardDesc">
+                Plush seating, warm neutrals, and a soundscape that feels like silk. Ideal for date nights and business dinners.
+              </p>
+              <div class="cardActions">
+                <span class="muted" style="font-family: ui-sans-serif,system-ui; font-size:13px">Best time: 19:30–22:00</span>
+                <a class="btn btnGhost btnSmall" href="#reservations">Book</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="cardMedia">
+              <img
+                src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=1600&q=80"
+                alt="Assorted fresh ingredients on a marble counter"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="cardBody">
+              <div class="cardTitleRow">
+                <h3 class="cardTitle">Ingredient First</h3>
+                <div class="tag">Fresh • Bright</div>
+              </div>
+              <p class="cardDesc">
+                Herbs, citrus, olive oil, and slow-cooked sauces. The menu changes subtly with the seasons—always refined.
+              </p>
+              <div class="cardActions">
+                <span class="muted" style="font-family: ui-sans-serif,system-ui; font-size:13px">Ask for today’s specials</span>
+                <a class="btn btnGhost btnSmall" href="#menu">Menu</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="cardMedia">
+              <img
+                src="https://images.unsplash.com/photo-1522770179533-24471fcdba45?auto=format&fit=crop&w=1600&q=80"
+                alt="Close-up of dessert plating"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="cardBody">
+              <div class="cardTitleRow">
+                <h3 class="cardTitle">Dessert Theatre</h3>
+                <div class="tag">Signature</div>
+              </div>
+              <p class="cardDesc">
+                Light textures, floral notes, pistachio crunch, and gold-dusted finishes. Save room — you’ll want two bites more.
+              </p>
+              <div class="cardActions">
+                <span class="muted" style="font-family: ui-sans-serif,system-ui; font-size:13px">Best paired with Karak Crème</span>
+                <a class="btn btnGhost btnSmall" href="#menu">Desserts</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== MENU ========== -->
+    <div class="page" id="page-menu">
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>The Menu</h2>
+            <p>
+              20+ plates, salads, mains, desserts, and drinks — each with a free-stock image and prices in <strong class="gold">QAR</strong>.
+              Add items to your cart and place a demo order.
+            </p>
+          </div>
+          <div class="pill reveal">
+            <span class="dot"></span>
+            <span style="font-family: ui-sans-serif,system-ui; font-weight:800">LocalStorage Cart</span>
+          </div>
+        </div>
+
+        <div class="controls reveal">
+          <div class="chips" id="categoryChips"></div>
+          <div class="search">
+            <input id="menuSearch" type="search" placeholder="Search dishes (e.g., “salad”, “lamb”, “pistachio”)…" aria-label="Search menu"/>
+          </div>
+        </div>
+
+        <div class="grid cards" id="menuGrid"></div>
+      </section>
+
+      <section>
+        <div class="featureStrip reveal">
+          <div class="featureStripInner">
+            <div class="featureMedia">
+              <img
+                src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80"
+                alt="Table full of shared plates and food"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="featureText">
+              <p class="kicker" style="margin:0"><span class="dot"></span> Sharing Culture</p>
+              <h3>Built for the table.</h3>
+              <p>
+                Many dishes are perfect for sharing — start with crisp salads and mezze, move into charcoal-grilled mains,
+                and end with a dessert flight. If you’re dining in a group, add 2–3 starters for every 2 guests and one dessert for every 2–3 guests.
+              </p>
+              <p class="helper">
+                *Prices are shown in QAR. This project is demo-only (no payments or backend).
+              </p>
+              <a class="btn btnPrimary btnSmall" href="#reservations">Reserve Now</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== RESERVATIONS ========== -->
+    <div class="page" id="page-reservations">
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>Reservations</h2>
+            <p>
+              Book your table in seconds. This form validates client-side and saves to localStorage (visible in Admin).
+            </p>
+          </div>
+          <div class="pill reveal">
+            <span class="dot"></span>
+            <span style="font-family: ui-sans-serif,system-ui; font-weight:800">No backend</span>
+          </div>
+        </div>
+
+        <div class="grid" style="gap:14px">
+          <div class="card reveal">
+            <div class="cardMedia">
+              <img
+                src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1600&q=80"
+                alt="Elegant dining setup with plates"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="cardBody">
+              <h3 class="cardTitle" style="margin:0 0 8px">Table Booking</h3>
+              <p class="cardDesc" style="margin:0 0 12px">
+                We’ll hold your reservation for 15 minutes. For large groups, add notes so we can prepare seating comfortably.
+              </p>
+
+              <form id="reservationForm" class="formGrid" novalidate>
+                <div class="field">
+                  <label for="rName">Full name</label>
+                  <input id="rName" name="name" type="text" placeholder="e.g., Aisha Al-Kuwari" required minlength="2" />
+                </div>
+
+                <div class="field">
+                  <label for="rPhone">Phone number</label>
+                  <input id="rPhone" name="phone" type="tel" placeholder="e.g., +974 5X XXX XXX" required minlength="8" />
+                </div>
+
+                <div class="field">
+                  <label for="rEmail">Email</label>
+                  <input id="rEmail" name="email" type="email" placeholder="e.g., aisha@email.com" required />
+                </div>
+
+                <div class="field">
+                  <label for="rGuests">Number of guests</label>
+                  <select id="rGuests" name="guests" required>
+                    <option value="">Select…</option>
+                    <option>1</option><option>2</option><option>3</option><option>4</option>
+                    <option>5</option><option>6</option><option>7</option><option>8</option>
+                    <option>9</option><option>10</option><option>11</option><option>12</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="rDate">Date</label>
+                  <input id="rDate" name="date" type="date" required />
+                </div>
+
+                <div class="field">
+                  <label for="rTime">Time</label>
+                  <input id="rTime" name="time" type="time" required />
+                </div>
+
+                <div class="field span2">
+                  <label for="rNotes">Special notes</label>
+                  <textarea id="rNotes" name="notes" placeholder="Allergies, celebrations, seating preference, stroller access, etc."></textarea>
+                </div>
+
+                <div class="row span2" style="justify-content:space-between; flex-wrap:wrap">
+                  <span class="helper">
+                    By submitting, your reservation is saved locally in your browser.
+                  </span>
+                  <button class="btn btnPrimary" type="submit">Confirm Reservation</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="featureStrip reveal">
+            <div class="featureStripInner">
+              <div class="featureText">
+                <p class="kicker" style="margin:0"><span class="dot"></span> Private Dining</p>
+                <h3>Celebrations, done right.</h3>
+                <p>
+                  Planning a birthday dinner, engagement, or team celebration? We offer a tailored dining flow:
+                  welcome mocktails, curated starters, and a shared main-course spread. Add your request in notes and we’ll
+                  save it with your reservation.
+                </p>
+                <div class="row" style="flex-wrap:wrap">
+                  <span class="tag">Custom Seating</span>
+                  <span class="tag">Dietary Notes</span>
+                  <span class="tag">Group Sharing</span>
+                </div>
+              </div>
+              <div class="featureMedia">
+                <img
+                  src="https://images.unsplash.com/photo-1529694157877-3f1f3d9b1b2f?auto=format&fit=crop&w=1600&q=80"
+                  alt="Elegant table setting for celebration"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== CONTACT ========== -->
+    <div class="page" id="page-contact">
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>Contact</h2>
+            <p>
+              Reach us anytime. Messages submitted here are stored in localStorage and shown in the Admin Dashboard.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid" style="gap:14px">
+          <div class="featureStrip reveal">
+            <div class="featureStripInner">
+              <div class="featureText">
+                <p class="kicker" style="margin:0"><span class="dot"></span> LÜMIÈRE — Doha</p>
+                <h3>Find us in the heart of the city.</h3>
+                <p>
+                  <strong>Address:</strong> West Bay, Doha, Qatar<br/>
+                  <strong>Phone:</strong> +974 0000 0000<br/>
+                  <strong>Email:</strong> reservations@lumiere.qa
+                </p>
+                <p class="helper">
+                  (Static map iframe for demo purposes.)
+                </p>
+              </div>
+              <div class="featureMedia">
+                <!-- Static Google Maps iframe -->
+                <iframe
+                  title="Map"
+                  style="border:0; width:100%; height:100%; min-height:320px"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://www.google.com/maps?q=Doha%20Qatar%20West%20Bay&output=embed">
+                </iframe>
+              </div>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="cardMedia">
+              <img
+                src="https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=1600&q=80"
+                alt="Coffee and dessert on a bright table"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="cardBody">
+              <h3 class="cardTitle" style="margin:0 0 8px">Send a message</h3>
+              <p class="cardDesc" style="margin:0 0 12px">
+                Questions, feedback, collaboration inquiries — we read everything. (Saved locally for this demo.)
+              </p>
+
+              <form id="contactForm" class="formGrid" novalidate>
+                <div class="field">
+                  <label for="cName">Full name</label>
+                  <input id="cName" name="name" type="text" placeholder="Your name" required minlength="2" />
+                </div>
+
+                <div class="field">
+                  <label for="cEmail">Email</label>
+                  <input id="cEmail" name="email" type="email" placeholder="you@email.com" required />
+                </div>
+
+                <div class="field span2">
+                  <label for="cSubject">Subject</label>
+                  <input id="cSubject" name="subject" type="text" placeholder="e.g., Private dining request" required minlength="3" />
+                </div>
+
+                <div class="field span2">
+                  <label for="cMessage">Message</label>
+                  <textarea id="cMessage" name="message" placeholder="Write your message…" required minlength="10"></textarea>
+                </div>
+
+                <div class="row span2" style="justify-content:space-between; flex-wrap:wrap">
+                  <span class="helper">Your message is stored in localStorage (view in Admin).</span>
+                  <button class="btn btnPrimary" type="submit">Send Message</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== ADMIN ========== -->
+    <div class="page" id="page-admin">
+      <section>
+        <div class="sectionHead reveal">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p>
+              Frontend-only admin panel. Password is checked locally (no server).
+              View orders, reservations, and contact messages — all read directly from localStorage.
+            </p>
+          </div>
+          <div class="pill reveal">
+            <span class="dot"></span>
+            <span style="font-family: ui-sans-serif,system-ui; font-weight:800">Frontend-only</span>
+          </div>
+        </div>
+
+        <div class="adminWrap">
+          <div class="panel reveal" id="adminLoginPanel">
+            <div class="panelHead">
+              <h3>Admin Login</h3>
+              <span class="small">Demo password: <strong class="gold">lumiere2026</strong></span>
+            </div>
+            <div class="panelBody">
+              <form id="adminLoginForm" class="formGrid" novalidate>
+                <div class="field span2">
+                  <label for="adminPass">Password</label>
+                  <input id="adminPass" type="password" placeholder="Enter admin password" required minlength="4" />
+                  <div class="helper">
+                    This is a front-end demo. Password is embedded in JS (for preview only).
+                  </div>
+                </div>
+                <div class="row span2" style="justify-content:flex-end">
+                  <button class="btn btnPrimary" type="submit">Unlock Dashboard</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel reveal" id="adminDataPanel" style="display:none">
+            <div class="panelHead">
+              <h3>Data Overview</h3>
+              <div class="adminTools">
+                <button class="btn btnGhost btnSmall" id="exportDataBtn">
+                  <span class="icon download" aria-hidden="true"></span>
+                  Export JSON
+                </button>
+                <button class="btn btnGhost btnSmall" id="copyDataBtn">
+                  <span class="icon copy" aria-hidden="true"></span>
+                  Copy JSON
+                </button>
+                <button class="btn btnGhost btnSmall" id="clearAllBtn" title="Clears orders, reservations, messages, cart">
+                  <span class="icon trash" aria-hidden="true"></span>
+                  Clear All
+                </button>
+              </div>
+            </div>
+            <div class="panelBody">
+              <div class="grid" style="gap:14px">
+                <div class="panel">
+                  <div class="panelHead">
+                    <h3>Orders</h3>
+                    <span class="small" id="ordersCount"></span>
+                  </div>
+                  <div class="panelBody" style="overflow:auto">
+                    <table class="table" id="ordersTable">
+                      <thead>
+                        <tr>
+                          <th class="nowrap">Date</th>
+                          <th>Items</th>
+                          <th class="nowrap">Total</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                    <div class="small" id="ordersEmpty" style="display:none">No orders yet.</div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panelHead">
+                    <h3>Reservations</h3>
+                    <span class="small" id="reservationsCount"></span>
+                  </div>
+                  <div class="panelBody" style="overflow:auto">
+                    <table class="table" id="reservationsTable">
+                      <thead>
+                        <tr>
+                          <th class="nowrap">Date</th>
+                          <th>Guest</th>
+                          <th class="nowrap">Time</th>
+                          <th class="nowrap">Guests</th>
+                          <th>Notes</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                    <div class="small" id="reservationsEmpty" style="display:none">No reservations yet.</div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panelHead">
+                    <h3>Contact Messages</h3>
+                    <span class="small" id="messagesCount"></span>
+                  </div>
+                  <div class="panelBody" style="overflow:auto">
+                    <table class="table" id="messagesTable">
+                      <thead>
+                        <tr>
+                          <th class="nowrap">Date</th>
+                          <th>From</th>
+                          <th>Subject</th>
+                          <th>Message</th>
+                        </tr>
+                      </thead>
+                      <tbody></tbody>
+                    </table>
+                    <div class="small" id="messagesEmpty" style="display:none">No messages yet.</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ===================== Footer ===================== -->
+  <footer>
+    <div class="container">
+      <div class="footerGrid">
+        <div class="stack">
+          <div class="row" style="gap:12px">
+            <span class="mark" aria-hidden="true"></span>
+            <div>
+              <strong style="letter-spacing:.14em; text-transform:uppercase">LÜMIÈRE</strong>
+              <div class="fine">Modern Luxury Dining • Doha • Currency: <strong class="gold">QAR</strong></div>
+            </div>
+          </div>
+          <div class="fine">
+            A premium front-end demo: Menu + Cart + Reservations + Contact + Admin Dashboard — all stored locally via <strong>localStorage</strong>.
+          </div>
+        </div>
+
+        <div class="stack">
+          <strong>Hours</strong>
+          <div class="fine">Daily: 12:00 — 00:00</div>
+          <div class="fine">Last seating: 23:15</div>
+          <div class="fine">Smart casual</div>
+        </div>
+
+        <div class="stack">
+          <strong>Explore</strong>
+          <div class="footerLinks">
+            <a href="#home">Home</a>
+            <a href="#menu">Menu</a>
+            <a href="#reservations">Reservations</a>
+            <a href="#contact">Contact</a>
+            <a href="#admin">Admin</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="fine">
+        © <span id="year"></span> LÜMIÈRE. Built with HTML, CSS & Vanilla JS only. (MR.ROBOT - AYMEN4Fitness).
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================
+      LÜMIÈRE — Vanilla JS (localStorage only)
+      - Routing via hash
+      - Menu render & filtering
+      - Cart with qty, persist in localStorage
+      - Place Order -> localStorage orders
+      - Reservation & contact forms -> localStorage
+      - Simple Admin login (front-end only)
+      - Reveal animations via IntersectionObserver
+    ========================================================= */
+
+    // ---------- LocalStorage Keys ----------
+    const LS_KEYS = {
+      CART: "lumiere_cart_v1",
+      ORDERS: "lumiere_orders_v1",
+      RESERVATIONS: "lumiere_reservations_v1",
+      MESSAGES: "lumiere_messages_v1",
+      ADMIN_UNLOCKED: "lumiere_admin_unlocked_v1"
+    };
+
+    // ---------- Currency helper (QAR everywhere) ----------
+    const formatQAR = (amount) => {
+      const n = Number(amount || 0);
+      // Keep it clean and premium: no decimals for menu-style prices
+      return `QAR ${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+    };
+
+    const nowISO = () => new Date().toISOString();
+
+    // ---------- Data: 20+ Menu Items (with free stock images) ----------
+    // Note: Unsplash images are free stock; these are direct image URLs with formatting params.
+    const MENU = [
+      // Starters / Salads / Mezze
+      {
+        id: "st01",
+        category: "Starters",
+        name: "Burrata & Heirloom Tomato",
+        desc: "Creamy burrata, heirloom tomatoes, basil oil, sea salt flakes, grilled sourdough.",
+        price: 58,
+        image: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80",
+        tag: "Fresh"
+      },
+      {
+        id: "st02",
+        category: "Starters",
+        name: "Smoked Eggplant Moutabal",
+        desc: "Charred eggplant, tahini, lemon, pomegranate molasses, warm pita.",
+        price: 42,
+        image: "https://images.unsplash.com/photo-1604908554162-5d2d2e8b0bdb?auto=format&fit=crop&w=1200&q=80",
+        tag: "Levant"
+      },
+      {
+        id: "st03",
+        category: "Starters",
+        name: "Crisp Halloumi Salad",
+        desc: "Seared halloumi, arugula, cucumber ribbons, mint, lemon-honey dressing.",
+        price: 49,
+        image: "https://images.unsplash.com/photo-1556909114-44e3e3f0e0b0?auto=format&fit=crop&w=1200&q=80",
+        tag: "Salad"
+      },
+      {
+        id: "st04",
+        category: "Starters",
+        name: "Fattoush, Luxe Cut",
+        desc: "Crisp greens, toasted pita, sumac, radish, tomatoes, bright pomegranate vinaigrette.",
+        price: 44,
+        image: "https://images.unsplash.com/photo-1551892374-ecf8754cf8c4?auto=format&fit=crop&w=1200&q=80",
+        tag: "Salad"
+      },
+      {
+        id: "st05",
+        category: "Starters",
+        name: "Spiced Shrimp & Citrus",
+        desc: "Chili-lime shrimp, citrus segments, avocado, coriander, sesame crunch.",
+        price: 69,
+        image: "https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=1200&q=80",
+        tag: "Sea"
+      },
+      {
+        id: "st06",
+        category: "Starters",
+        name: "Truffle Mushroom Soup",
+        desc: "Silky mushroom velouté, truffle aroma, crème fraîche, crisp shallots.",
+        price: 46,
+        image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=1200&q=80",
+        tag: "Warm"
+      },
+
+      // Main Course
+      {
+        id: "mn01",
+        category: "Main Course",
+        name: "Charcoal Lamb Chops",
+        desc: "Herb-marinated lamb, smoked eggplant puree, pomegranate glaze, roasted baby carrots.",
+        price: 138,
+        image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1200&q=80",
+        tag: "Signature"
+      },
+      {
+        id: "mn02",
+        category: "Main Course",
+        name: "Saffron Sea Bass",
+        desc: "Pan-seared sea bass, saffron citrus beurre blanc, asparagus, confit cherry tomato.",
+        price: 152,
+        image: "https://images.unsplash.com/photo-1604908812034-8b1a2c7c2c27?auto=format&fit=crop&w=1200&q=80",
+        tag: "Chef"
+      },
+      {
+        id: "mn03",
+        category: "Main Course",
+        name: "Truffle Tagliatelle",
+        desc: "Silky pasta, truffle cream, aged parmesan, cracked pepper, chives.",
+        price: 112,
+        image: "https://images.unsplash.com/photo-1528712306091-ed0763094c98?auto=format&fit=crop&w=1200&q=80",
+        tag: "Pasta"
+      },
+      {
+        id: "mn04",
+        category: "Main Course",
+        name: "Slow-Braised Short Rib",
+        desc: "48-hour short rib, silky potato purée, roasted mushrooms, demi-glace.",
+        price: 168,
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80",
+        tag: "Rich"
+      },
+      {
+        id: "mn05",
+        category: "Main Course",
+        name: "Chicken Shish (Modern)",
+        desc: "Charcoal chicken skewers, garlic toum, pickled onion, saffron rice.",
+        price: 98,
+        image: "https://images.unsplash.com/photo-1604908554025-8f2e9b3f7d3a?auto=format&fit=crop&w=1200&q=80",
+        tag: "Grill"
+      },
+      {
+        id: "mn06",
+        category: "Main Course",
+        name: "Ribeye, Pepper & Thyme",
+        desc: "Prime ribeye, black pepper crust, thyme butter, fries, green salad.",
+        price: 195,
+        image: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1200&q=80",
+        tag: "Steak"
+      },
+      {
+        id: "mn07",
+        category: "Main Course",
+        name: "Roasted Cauliflower Steak",
+        desc: "Charred cauliflower, tahini sauce, toasted pine nuts, herb salad, lemon.",
+        price: 86,
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80",
+        tag: "Vegetarian"
+      },
+      {
+        id: "mn08",
+        category: "Main Course",
+        name: "Seafood Orzo ‘Pearls’",
+        desc: "Tender orzo, prawns & calamari, tomato saffron broth, basil oil.",
+        price: 136,
+        image: "https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1200&q=80",
+        tag: "Sea"
+      },
+
+      // Desserts
+      {
+        id: "ds01",
+        category: "Desserts",
+        name: "Rose & Pistachio Kunafa",
+        desc: "Crunchy kunafa, pistachio cream, rose syrup, gold dust finish.",
+        price: 54,
+        image: "https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=1200&q=80",
+        tag: "Signature"
+      },
+      {
+        id: "ds02",
+        category: "Desserts",
+        name: "Chocolate Lava, Sea Salt",
+        desc: "Warm molten chocolate, sea salt flakes, vanilla gelato.",
+        price: 52,
+        image: "https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=1200&q=80",
+        tag: "Warm"
+      },
+      {
+        id: "ds03",
+        category: "Desserts",
+        name: "Lemon Olive Oil Cake",
+        desc: "Moist lemon cake, olive oil glaze, citrus zest, whipped cream.",
+        price: 46,
+        image: "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=80",
+        tag: "Light"
+      },
+      {
+        id: "ds04",
+        category: "Desserts",
+        name: "Date Toffee Pudding",
+        desc: "Sticky date cake, toffee sauce, caramelized walnuts, cream.",
+        price: 56,
+        image: "https://images.unsplash.com/photo-1542826438-bd32f43d626f?auto=format&fit=crop&w=1200&q=80",
+        tag: "Doha"
+      },
+      {
+        id: "ds05",
+        category: "Desserts",
+        name: "Berry & Vanilla Parfait",
+        desc: "Layered berries, vanilla crème, almond crunch, mint.",
+        price: 44,
+        image: "https://images.unsplash.com/photo-1514516870926-2060d59b6221?auto=format&fit=crop&w=1200&q=80",
+        tag: "Fresh"
+      },
+
+      // Drinks (non-alcoholic)
+      {
+        id: "dr01",
+        category: "Drinks",
+        name: "Saffron & Citrus Spritz",
+        desc: "Saffron, lemon, sparkling water, orange zest — bright and elegant.",
+        price: 32,
+        image: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1200&q=80",
+        tag: "Sparkling"
+      },
+      {
+        id: "dr02",
+        category: "Drinks",
+        name: "Rose Lemonade (House)",
+        desc: "Rose water, lemon, chilled soda, delicate floral finish.",
+        price: 28,
+        image: "https://images.unsplash.com/photo-1528826194825-5945e7d9c3f3?auto=format&fit=crop&w=1200&q=80",
+        tag: "Floral"
+      },
+      {
+        id: "dr03",
+        category: "Drinks",
+        name: "Minted Cucumber Cooler",
+        desc: "Cucumber, mint, lime, hint of ginger — crisp, clean, refreshing.",
+        price: 29,
+        image: "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=1200&q=80",
+        tag: "Fresh"
+      },
+      {
+        id: "dr04",
+        category: "Drinks",
+        name: "Karak Crème Latte",
+        desc: "Modern karak with silky foam, cinnamon dust, cardamom warmth.",
+        price: 26,
+        image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80",
+        tag: "Karak"
+      },
+      {
+        id: "dr05",
+        category: "Drinks",
+        name: "Pomegranate Iced Tea",
+        desc: "Black tea, pomegranate, lemon, light sweetness — a classic glow-up.",
+        price: 30,
+        image: "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=1200&q=80",
+        tag: "Iced"
+      },
+
+      // Extra plates (to make it big: salads & variety)
+      {
+        id: "st07",
+        category: "Starters",
+        name: "Quinoa Tabbouleh",
+        desc: "Quinoa tabbouleh, parsley, mint, cucumber, lemon, olive oil — ultra fresh.",
+        price: 45,
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1200&q=80",
+        tag: "Salad"
+      },
+      {
+        id: "st08",
+        category: "Starters",
+        name: "Beet & Goat Cheese Salad",
+        desc: "Roasted beet, creamy goat cheese, walnut crunch, honey balsamic.",
+        price: 52,
+        image: "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=1200&q=80",
+        tag: "Salad"
+      },
+      {
+        id: "mn09",
+        category: "Main Course",
+        name: "Harissa Salmon Bowl",
+        desc: "Harissa-glazed salmon, quinoa, greens, avocado, citrus dressing.",
+        price: 124,
+        image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=1200&q=80",
+        tag: "Bowl"
+      },
+      {
+        id: "mn10",
+        category: "Main Course",
+        name: "Saffron Chicken Risotto",
+        desc: "Creamy risotto, saffron aroma, roasted chicken, parmesan, herbs.",
+        price: 118,
+        image: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=1200&q=80",
+        tag: "Comfort"
+      },
+      {
+        id: "ds06",
+        category: "Desserts",
+        name: "Pistachio Gelato Trio",
+        desc: "Pistachio, vanilla, and rose gelato — served with almond biscotti.",
+        price: 48,
+        image: "https://images.unsplash.com/photo-1505253216365-4a5b4a0c2a43?auto=format&fit=crop&w=1200&q=80",
+        tag: "Cold"
+      },
+      {
+        id: "dr06",
+        category: "Drinks",
+        name: "Espresso Tonic",
+        desc: "Bold espresso over tonic with citrus twist — clean, modern, addictive.",
+        price: 24,
+        image: "https://images.unsplash.com/photo-1527169402691-a3fb1a1ae3f0?auto=format&fit=crop&w=1200&q=80",
+        tag: "Coffee"
+      }
+    ];
+
+    // Featured dishes (Home)
+    const FEATURED_IDS = ["mn02", "mn01", "ds01", "st03", "mn04", "dr01"];
+
+    // ---------- DOM ----------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+
+    const pages = {
+      home: $("#page-home"),
+      menu: $("#page-menu"),
+      reservations: $("#page-reservations"),
+      contact: $("#page-contact"),
+      admin: $("#page-admin")
+    };
+
+    const navLinks = $$("[data-nav]");
+    const mobileNav = $("#mobileNav");
+    const mobileNavLinks = $("#mobileNavLinks");
+
+    const cartOverlay = $("#cartOverlay");
+    const cartList = $("#cartList");
+    const cartTotalEl = $("#cartTotal");
+    const cartCountEl = $("#cartCount");
+
+    const menuGrid = $("#menuGrid");
+    const featuredGrid = $("#featuredGrid");
+    const chipsWrap = $("#categoryChips");
+    const menuSearch = $("#menuSearch");
+
+    // Admin
+    const adminLoginPanel = $("#adminLoginPanel");
+    const adminDataPanel = $("#adminDataPanel");
+    const adminLoginForm = $("#adminLoginForm");
+    const adminPass = $("#adminPass");
+    const ordersTableBody = $("#ordersTable tbody");
+    const reservationsTableBody = $("#reservationsTable tbody");
+    const messagesTableBody = $("#messagesTable tbody");
+    const ordersEmpty = $("#ordersEmpty");
+    const reservationsEmpty = $("#reservationsEmpty");
+    const messagesEmpty = $("#messagesEmpty");
+    const ordersCount = $("#ordersCount");
+    const reservationsCount = $("#reservationsCount");
+    const messagesCount = $("#messagesCount");
+
+    // Toast
+    const toast = $("#toast");
+    const toastText = $("#toastText");
+
+    // ---------- Storage helpers ----------
+    const readLS = (key, fallback) => {
+      try{
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      }catch(e){
+        return fallback;
+      }
+    };
+
+    const writeLS = (key, value) => {
+      localStorage.setItem(key, JSON.stringify(value));
+    };
+
+    // Cart structure: { [id]: {id, qty} }
+    const getCart = () => readLS(LS_KEYS.CART, {});
+    const setCart = (cart) => writeLS(LS_KEYS.CART, cart);
+
+    const getOrders = () => readLS(LS_KEYS.ORDERS, []);
+    const setOrders = (orders) => writeLS(LS_KEYS.ORDERS, orders);
+
+    const getReservations = () => readLS(LS_KEYS.RESERVATIONS, []);
+    const setReservations = (rows) => writeLS(LS_KEYS.RESERVATIONS, rows);
+
+    const getMessages = () => readLS(LS_KEYS.MESSAGES, []);
+    const setMessages = (rows) => writeLS(LS_KEYS.MESSAGES, rows);
+
+    // ---------- UI: Toast ----------
+    let toastTimer = null;
+    const showToast = (msg) => {
+      toastText.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    };
+
+    // ---------- Routing ----------
+    const normalizeRoute = (hash) => {
+      const h = (hash || "#home").replace("#", "").trim().toLowerCase();
+      if (pages[h]) return h;
+      return "home";
+    };
+
+    const setActiveNav = (route) => {
+      navLinks.forEach(a => a.classList.toggle("active", a.dataset.nav === route));
+    };
+
+    const showPage = (route) => {
+      Object.entries(pages).forEach(([k, el]) => el.classList.toggle("active", k === route));
+      setActiveNav(route);
+
+      // Close drawers when navigating
+      closeCart();
+      closeMobileNav();
+
+      // If admin page, refresh tables if unlocked
+      if(route === "admin"){
+        renderAdmin();
+      }
+
+      // Scroll top nicely
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    const onRouteChange = () => {
+      const route = normalizeRoute(location.hash);
+      showPage(route);
+    };
+
+    window.addEventListener("hashchange", onRouteChange);
+
+    // ---------- Menu rendering ----------
+    const categories = ["All", "Starters", "Main Course", "Desserts", "Drinks"];
+    let activeCategory = "All";
+
+    const renderChips = () => {
+      chipsWrap.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (cat === activeCategory ? " active" : "");
+        btn.type = "button";
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          $$(".chip", chipsWrap).forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          renderMenu();
+        });
+        chipsWrap.appendChild(btn);
+      });
+    };
+
+    const menuCard = (item) => {
+      const el = document.createElement("div");
+      el.className = "card reveal";
+
+      el.innerHTML = `
+        <div class="cardMedia">
+          <img src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
+        </div>
+        <div class="cardBody">
+          <div class="cardTitleRow">
+            <h3 class="cardTitle">${escapeHtml(item.name)}</h3>
+            <div class="price">${formatQAR(item.price)}</div>
+          </div>
+          <p class="cardDesc">${escapeHtml(item.desc)}</p>
+          <div class="cardActions">
+            <span class="tag">${escapeHtml(item.tag || item.category)}</span>
+            <button class="btn btnPrimary btnSmall" data-add="${item.id}">Add to cart</button>
+          </div>
+        </div>
+      `;
+      return el;
+    };
+
+    const renderMenu = () => {
+      const q = (menuSearch.value || "").trim().toLowerCase();
+
+      const filtered = MENU.filter(item => {
+        const matchCat = activeCategory === "All" ? true : item.category === activeCategory;
+        const hay = `${item.name} ${item.desc} ${item.category} ${item.tag || ""}`.toLowerCase();
+        const matchSearch = q ? hay.includes(q) : true;
+        return matchCat && matchSearch;
+      });
+
+      menuGrid.innerHTML = "";
+      filtered.forEach(item => menuGrid.appendChild(menuCard(item)));
+
+      // Hook add-to-cart
+      $$("[data-add]", menuGrid).forEach(btn => {
+        btn.addEventListener("click", () => addToCart(btn.dataset.add, 1));
+      });
+
+      // Re-observe new reveal elements
+      observeReveals();
+    };
+
+    const renderFeatured = () => {
+      const featured = FEATURED_IDS.map(id => MENU.find(m => m.id === id)).filter(Boolean);
+      featuredGrid.innerHTML = "";
+      featured.forEach(item => {
+        const el = menuCard(item);
+        featuredGrid.appendChild(el);
+      });
+
+      // Hook add-to-cart
+      $$("[data-add]", featuredGrid).forEach(btn => {
+        btn.addEventListener("click", () => addToCart(btn.dataset.add, 1));
+      });
+
+      observeReveals();
+    };
+
+    // ---------- Cart ----------
+    const cartCount = () => {
+      const cart = getCart();
+      return Object.values(cart).reduce((sum, row) => sum + (row.qty || 0), 0);
+    };
+
+    const updateCartBadge = () => {
+      cartCountEl.textContent = String(cartCount());
+    };
+
+    const cartSubtotal = () => {
+      const cart = getCart();
+      let total = 0;
+      for(const row of Object.values(cart)){
+        const item = MENU.find(m => m.id === row.id);
+        if(item) total += item.price * row.qty;
+      }
+      return total;
+    };
+
+    const addToCart = (id, qty=1) => {
+      const cart = getCart();
+      const existing = cart[id];
+      cart[id] = { id, qty: Math.max(1, (existing?.qty || 0) + qty) };
+      setCart(cart);
+      updateCartBadge();
+      showToast("Added to cart");
+    };
+
+    const removeFromCart = (id) => {
+      const cart = getCart();
+      delete cart[id];
+      setCart(cart);
+      renderCart();
+      updateCartBadge();
+      showToast("Removed from cart");
+    };
+
+    const setQty = (id, qty) => {
+      const cart = getCart();
+      if(!cart[id]) return;
+      cart[id].qty = Math.max(1, qty);
+      setCart(cart);
+      renderCart();
+      updateCartBadge();
+    };
+
+    const clearCart = () => {
+      setCart({});
+      renderCart();
+      updateCartBadge();
+      showToast("Cart cleared");
+    };
+
+    const renderCart = () => {
+      const cart = getCart();
+      const rows = Object.values(cart);
+
+      cartList.innerHTML = "";
+      if(rows.length === 0){
+        cartList.innerHTML = `
+          <div class="pill" style="justify-content:center; padding:14px">
+            <span class="dot"></span>
+            <span class="muted" style="font-family: ui-sans-serif,system-ui; font-weight:800">Your cart is empty — add something delicious.</span>
+          </div>
+        `;
+      }else{
+        rows.forEach(row => {
+          const item = MENU.find(m => m.id === row.id);
+          if(!item) return;
+
+          const el = document.createElement("div");
+          el.className = "cartItem";
+          el.innerHTML = `
+            <div style="height:72px">
+              <img src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
+            </div>
+            <div class="cartItemBody">
+              <div>
+                <h4>${escapeHtml(item.name)}</h4>
+                <p>${escapeHtml(item.desc)}</p>
+                <div class="qtyRow">
+                  <button class="qtyBtn" data-minus="${item.id}" aria-label="Decrease quantity">−</button>
+                  <span class="qty">${row.qty}</span>
+                  <button class="qtyBtn" data-plus="${item.id}" aria-label="Increase quantity">+</button>
+                  <button class="qtyBtn" data-remove="${item.id}" title="Remove" aria-label="Remove item">
+                    <span class="icon trash" aria-hidden="true" style="width:16px;height:16px;background:linear-gradient(135deg,#2c2a2f, rgba(44,42,47,.7))"></span>
+                  </button>
+                </div>
+              </div>
+              <div class="price">${formatQAR(item.price * row.qty)}</div>
+            </div>
+          `;
+          cartList.appendChild(el);
+        });
+
+        // Wire buttons
+        $$("[data-minus]", cartList).forEach(b => b.addEventListener("click", () => setQty(b.dataset.minus, (getCart()[b.dataset.minus]?.qty || 1) - 1)));
+        $$("[data-plus]", cartList).forEach(b => b.addEventListener("click", () => setQty(b.dataset.plus, (getCart()[b.dataset.plus]?.qty || 1) + 1)));
+        $$("[data-remove]", cartList).forEach(b => b.addEventListener("click", () => removeFromCart(b.dataset.remove)));
+      }
+
+      cartTotalEl.textContent = formatQAR(cartSubtotal());
+    };
+
+    const openCart = () => {
+      renderCart();
+      cartOverlay.classList.add("open");
+      cartOverlay.setAttribute("aria-hidden", "false");
+    };
+    const closeCart = () => {
+      cartOverlay.classList.remove("open");
+      cartOverlay.setAttribute("aria-hidden", "true");
+    };
+
+    // ---------- Orders ----------
+    const placeOrder = () => {
+      const cart = getCart();
+      const rows = Object.values(cart);
+      if(rows.length === 0){
+        showToast("Your cart is empty");
+        return;
+      }
+
+      const items = rows.map(r => {
+        const item = MENU.find(m => m.id === r.id);
+        return item ? { id: item.id, name: item.name, price: item.price, qty: r.qty } : null;
+      }).filter(Boolean);
+
+      const order = {
+        id: "ORD-" + Math.random().toString(16).slice(2, 10).toUpperCase(),
+        createdAt: nowISO(),
+        items,
+        total: items.reduce((sum, it) => sum + (it.price * it.qty), 0)
+      };
+
+      const orders = getOrders();
+      orders.unshift(order);
+      setOrders(orders);
+
+      clearCart();
+      closeCart();
+      showToast("Order saved (Admin can view it)");
+    };
+
+    // ---------- Reservation form ----------
+    const reservationForm = $("#reservationForm");
+    reservationForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = $("#rName").value.trim();
+      const phone = $("#rPhone").value.trim();
+      const email = $("#rEmail").value.trim();
+      const guests = $("#rGuests").value.trim();
+      const date = $("#rDate").value;
+      const time = $("#rTime").value;
+      const notes = $("#rNotes").value.trim();
+
+      // Client-side validation (clean + clear)
+      const errors = [];
+      if(name.length < 2) errors.push("Please enter your full name.");
+      if(phone.length < 8) errors.push("Please enter a valid phone number.");
+      if(!isValidEmail(email)) errors.push("Please enter a valid email address.");
+      if(!guests) errors.push("Please select number of guests.");
+      if(!date) errors.push("Please choose a date.");
+      if(!time) errors.push("Please choose a time.");
+
+      // Date should not be in the past (local date)
+      if(date){
+        const chosen = new Date(date + "T00:00:00");
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        if(chosen < today) errors.push("Reservation date cannot be in the past.");
+      }
+
+      if(errors.length){
+        showToast(errors[0]);
+        return;
+      }
+
+      const entry = {
+        id: "RSV-" + Math.random().toString(16).slice(2, 10).toUpperCase(),
+        createdAt: nowISO(),
+        name, phone, email,
+        date, time,
+        guests: Number(guests),
+        notes
+      };
+
+      const reservations = getReservations();
+      reservations.unshift(entry);
+      setReservations(reservations);
+
+      reservationForm.reset();
+      showToast("Reservation saved (Admin can view it)");
+    });
+
+    // ---------- Contact form ----------
+    const contactForm = $("#contactForm");
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const name = $("#cName").value.trim();
+      const email = $("#cEmail").value.trim();
+      const subject = $("#cSubject").value.trim();
+      const message = $("#cMessage").value.trim();
+
+      const errors = [];
+      if(name.length < 2) errors.push("Please enter your name.");
+      if(!isValidEmail(email)) errors.push("Please enter a valid email.");
+      if(subject.length < 3) errors.push("Please enter a subject.");
+      if(message.length < 10) errors.push("Message should be at least 10 characters.");
+
+      if(errors.length){
+        showToast(errors[0]);
+        return;
+      }
+
+      const entry = {
+        id: "MSG-" + Math.random().toString(16).slice(2, 10).toUpperCase(),
+        createdAt: nowISO(),
+        name, email, subject, message
+      };
+
+      const messages = getMessages();
+      messages.unshift(entry);
+      setMessages(messages);
+
+      contactForm.reset();
+      showToast("Message saved (Admin can view it)");
+    });
+
+    // ---------- Admin ----------
+    const ADMIN_PASSWORD = "lumiere2026";
+
+    const isAdminUnlocked = () => readLS(LS_KEYS.ADMIN_UNLOCKED, false) === true;
+    const setAdminUnlocked = (v) => writeLS(LS_KEYS.ADMIN_UNLOCKED, !!v);
+
+    adminLoginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pass = adminPass.value.trim();
+      if(pass === ADMIN_PASSWORD){
+        setAdminUnlocked(true);
+        adminPass.value = "";
+        showToast("Dashboard unlocked");
+        renderAdmin();
+      }else{
+        showToast("Incorrect password");
+      }
+    });
+
+    const renderAdmin = () => {
+      const unlocked = isAdminUnlocked();
+      adminLoginPanel.style.display = unlocked ? "none" : "block";
+      adminDataPanel.style.display = unlocked ? "block" : "none";
+      if(!unlocked) return;
+
+      const orders = getOrders();
+      const reservations = getReservations();
+      const messages = getMessages();
+
+      ordersCount.textContent = `${orders.length} total`;
+      reservationsCount.textContent = `${reservations.length} total`;
+      messagesCount.textContent = `${messages.length} total`;
+
+      // Orders
+      ordersTableBody.innerHTML = "";
+      if(orders.length === 0){
+        ordersEmpty.style.display = "block";
+      }else{
+        ordersEmpty.style.display = "none";
+        orders.forEach(o => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="nowrap">${formatDateTime(o.createdAt)}</td>
+            <td>
+              <div class="small"><strong>${escapeHtml(o.id)}</strong></div>
+              <div class="small">${escapeHtml(o.items.map(i => `${i.qty}× ${i.name}`).join(" • "))}</div>
+            </td>
+            <td class="nowrap"><strong class="gold">${formatQAR(o.total)}</strong></td>
+          `;
+          ordersTableBody.appendChild(tr);
+        });
+      }
+
+      // Reservations
+      reservationsTableBody.innerHTML = "";
+      if(reservations.length === 0){
+        reservationsEmpty.style.display = "block";
+      }else{
+        reservationsEmpty.style.display = "none";
+        reservations.forEach(r => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="nowrap">${escapeHtml(r.date)}</td>
+            <td>
+              <div><strong>${escapeHtml(r.name)}</strong></div>
+              <div class="small">${escapeHtml(r.phone)} • ${escapeHtml(r.email)}</div>
+            </td>
+            <td class="nowrap">${escapeHtml(r.time)}</td>
+            <td class="nowrap"><strong>${Number(r.guests || 0)}</strong></td>
+            <td class="small">${escapeHtml(r.notes || "—")}</td>
+          `;
+          reservationsTableBody.appendChild(tr);
+        });
+      }
+
+      // Messages
+      messagesTableBody.innerHTML = "";
+      if(messages.length === 0){
+        messagesEmpty.style.display = "block";
+      }else{
+        messagesEmpty.style.display = "none";
+        messages.forEach(m => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td class="nowrap">${formatDateTime(m.createdAt)}</td>
+            <td>
+              <div><strong>${escapeHtml(m.name)}</strong></div>
+              <div class="small">${escapeHtml(m.email)}</div>
+            </td>
+            <td><strong>${escapeHtml(m.subject)}</strong></td>
+            <td class="small">${escapeHtml(m.message)}</td>
+          `;
+          messagesTableBody.appendChild(tr);
+        });
+      }
+    };
+
+    // Export/copy/clear admin tools
+    $("#exportDataBtn").addEventListener("click", () => {
+      const data = collectAllData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lumiere-localstorage-export.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Exported JSON");
+    });
+
+    $("#copyDataBtn").addEventListener("click", async () => {
+      try{
+        const data = collectAllData();
+        await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+        showToast("Copied JSON");
+      }catch{
+        showToast("Copy not allowed in this browser");
+      }
+    });
+
+    $("#clearAllBtn").addEventListener("click", () => {
+      // Clear everything for demo reset
+      localStorage.removeItem(LS_KEYS.CART);
+      localStorage.removeItem(LS_KEYS.ORDERS);
+      localStorage.removeItem(LS_KEYS.RESERVATIONS);
+      localStorage.removeItem(LS_KEYS.MESSAGES);
+      // Keep admin unlocked state? We'll keep it for convenience
+      renderCart();
+      updateCartBadge();
+      renderAdmin();
+      showToast("Cleared all stored data");
+    });
+
+    const collectAllData = () => ({
+      exportedAt: nowISO(),
+      cart: getCart(),
+      orders: getOrders(),
+      reservations: getReservations(),
+      messages: getMessages()
+    });
+
+    // ---------- Reveal animations ----------
+    let observer = null;
+    const observeReveals = () => {
+      if(!("IntersectionObserver" in window)) {
+        $$(".reveal").forEach(el => el.classList.add("show"));
+        return;
+      }
+      if(!observer){
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if(entry.isIntersecting){
+              entry.target.classList.add("show");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+      }
+      $$(".reveal:not(.show)").forEach(el => observer.observe(el));
+    };
+
+    // ---------- Helpers ----------
+    function isValidEmail(email){
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function formatDateTime(iso){
+      try{
+        const d = new Date(iso);
+        return d.toLocaleString("en-GB", {
+          year: "numeric", month: "short", day: "2-digit",
+          hour: "2-digit", minute: "2-digit"
+        });
+      }catch{
+        return iso || "";
+      }
+    }
+
+    function escapeHtml(str){
+      return String(str ?? "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // ---------- Events: Nav, Drawer, Buttons ----------
+    $("#openCartBtn").addEventListener("click", openCart);
+    $("#closeCartBtn").addEventListener("click", closeCart);
+    $("#heroOpenCart").addEventListener("click", openCart);
+
+    cartOverlay.addEventListener("click", (e) => {
+      if(e.target === cartOverlay) closeCart();
+    });
+
+    $("#clearCartBtn").addEventListener("click", clearCart);
+    $("#placeOrderBtn").addEventListener("click", placeOrder);
+
+    // Mobile nav
+    const openMobileNav = () => {
+      mobileNav.classList.add("open");
+      mobileNav.setAttribute("aria-hidden", "false");
+    };
+    const closeMobileNav = () => {
+      mobileNav.classList.remove("open");
+      mobileNav.setAttribute("aria-hidden", "true");
+    };
+
+    $("#openMobileNav").addEventListener("click", openMobileNav);
+    $("#closeMobileNav").addEventListener("click", closeMobileNav);
+
+    mobileNav.addEventListener("click", (e) => {
+      if(e.target === mobileNav) closeMobileNav();
+    });
+
+    // If mobile nav link is clicked, close it
+    mobileNavLinks.addEventListener("click", (e) => {
+      const a = e.target.closest("a");
+      if(a) closeMobileNav();
+    });
+
+    // Admin quick open
+    $("#openAdminBtn").addEventListener("click", () => {
+      location.hash = "#admin";
+    });
+
+    // Search
+    menuSearch.addEventListener("input", () => renderMenu());
+
+    // Footer year
+    $("#year").textContent = new Date().getFullYear();
+
+    // ---------- Boot ----------
+    const init = () => {
+      // default route
+      if(!location.hash) location.hash = "#home";
+      renderChips();
+      renderMenu();
+      renderFeatured();
+      updateCartBadge();
+      observeReveals();
+      onRouteChange();
+
+      // Pre-fill reservation date to today (nice UX)
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth()+1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      $("#rDate").value = `${yyyy}-${mm}-${dd}`;
+
+      // Pre-fill time to 19:30 (common dinner time)
+      $("#rTime").value = "19:30";
+    };
+
+    init();
+  </script>
+</body>
+</html>
+```
